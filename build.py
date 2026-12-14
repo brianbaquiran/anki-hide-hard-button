@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import zipfile
@@ -40,6 +41,16 @@ def install_local() -> Path:
 
     for filename in ADDON_FILES:
         shutil.copy2(SRC_DIR / filename, target_dir / filename)
+
+    manifest = json.loads((SRC_DIR / "manifest.json").read_text(encoding="utf-8"))
+    meta_path = target_dir / "meta.json"
+    meta = (
+        json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta_path.is_file()
+        else {}
+    )
+    meta["name"] = manifest["name"]
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
     return target_dir
 
