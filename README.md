@@ -1,5 +1,8 @@
 # Hide Hard Button (Anki Add-on)
 
+[![CI](https://github.com/brianbaquiran/anki-hide-hard-button/actions/workflows/ci.yml/badge.svg)](https://github.com/brianbaquiran/anki-hide-hard-button/actions/workflows/ci.yml)
+[![Coverage](https://raw.githubusercontent.com/brianbaquiran/anki-hide-hard-button/badges/coverage.svg)](https://github.com/brianbaquiran/anki-hide-hard-button/actions/workflows/ci.yml)
+
 Removes **only** the **Hard** answer button from Anki Desktop while keeping **Again**, **Good**, and **Easy**.
 
 ## Features
