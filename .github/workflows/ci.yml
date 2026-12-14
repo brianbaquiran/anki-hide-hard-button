@@ -23,7 +23,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install coverage tools
-        run: python -m pip install --upgrade pip coverage coverage-badge
+        run: python -m pip install --upgrade pip coverage
 
       - name: Run unit tests with coverage
         run: |
@@ -36,7 +36,30 @@ jobs:
       - name: Update coverage badge on badges branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         run: |
-          coverage-badge -o /tmp/coverage.svg -f
+          python -m coverage json -o /tmp/cov.json
+          python - << 'EOF'
+          import json
+          pct = round(json.load(open("/tmp/cov.json"))["totals"]["percent_covered"])
+          color = "#4c1" if pct >= 90 else "#97ca00" if pct >= 75 else "#dfb317" if pct >= 50 else "#e05d44"
+          text = f"{pct}%"
+          rw = max(36, len(text) * 7 + 12)
+          lw = 62
+          tw = lw + rw
+          svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{tw}" height="20" role="img" aria-label="coverage: {text}">
+            <linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
+            <clipPath id="r"><rect width="{tw}" height="20" rx="3" fill="#fff"/></clipPath>
+            <g clip-path="url(#r)">
+              <rect width="{lw}" height="20" fill="#555"/>
+              <rect x="{lw}" width="{rw}" height="20" fill="{color}"/>
+              <rect width="{tw}" height="20" fill="url(#s)"/>
+            </g>
+            <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="11">
+              <text x="{lw / 2}" y="14">coverage</text>
+              <text x="{lw + rw / 2}" y="14">{text}</text>
+            </g>
+          </svg>'''
+          open("/tmp/coverage.svg", "w", encoding="utf-8").write(svg)
+          EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin badges >/dev/null 2>&1; then
