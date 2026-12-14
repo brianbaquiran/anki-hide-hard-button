@@ -29,3 +29,7 @@ This creates `dist/hide_hard_button.ankiaddon`, which can be:
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+## License
+
+Copyright (c) 2026 Brian Baquiran. All rights reserved.
